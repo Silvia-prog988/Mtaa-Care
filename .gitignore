@@ -27,3 +27,6 @@ Thumbs.db
 # Saved webpage files
 MtaaCare School Demonstration.html
 MtaaCare School Demonstration_files/
+# Collected static files
+staticfiles/
+
