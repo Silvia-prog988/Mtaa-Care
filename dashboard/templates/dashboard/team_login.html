@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MtaaCare Team Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background: white;
+            width: 350px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #166534;
+        }
+
+        p {
+            text-align: center;
+            color: #64748b;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 25px;
+            background: #166534;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #14532d;
+        }
+        .login-logo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.login-logo img {
+    width: 180px;
+    height: auto;
+    max-width: 100%;
+}
+    </style>
+    
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <div class="login-logo">
+        <img src="{% static 'images/mtaacare-logo.png' %}?v=2" alt="MtaaCare Logo">
+    </div>
+
+    <h2>MtaaCare</h2>
+    <p>Response Team Portal</p>
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Username</label>
+        <input type="text" name="username" required>
+
+        <label>Password</label>
+        <input type="password" name="password" id="password" required>
+
+        <label style="font-weight: normal; margin-top: 10px;">
+       <input type="checkbox" id="showPassword" style="width: auto;">
+       Show Password
+        </label>
+
+      <a href="{% url 'password_reset' %}" style="display: block; text-align: right; margin: 10px 0; color: #173d2a; font-size: 13px;">
+        Forgot Password?
+      </a>
+
+      <button type="submit">Login</button>
+      </form>
+</div>
+<script>
+    const showPassword = document.getElementById('showPassword');
+    const password = document.getElementById('password');
+
+    showPassword.addEventListener('change', function() {
+        password.type = this.checked ? 'text' : 'password';
+    });
+</script>
+</body>
+</html>

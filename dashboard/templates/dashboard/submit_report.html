@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Report | MtaaCare</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #173d2a;
+        }
+
+        button {
+            background: #173d2a;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back {
+            color: #173d2a;
+            text-decoration: none;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .errorlist {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Report a Community Issue</h1>
+
+    <p>Help us improve your community by reporting an issue.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+        {{ form.errors }}
+
+      
+
+    {% for field in form %}
+
+       {% if field.name != 'latitude' and field.name != 'longitude' %}
+
+        <div class="field">
+
+            {{ field.label_tag }}
+            {{ field }}
+
+            {% if field.name == 'category' %}
+                <small id="category-help">
+                    Choose the category that best describes your community problem.
+                </small>
+            {% endif %}
+
+            {{ field.errors }}
+
+        </div>
+
+    {% endif %}
+
+{% endfor %}
+
+{{ form.latitude }}
+{{ form.longitude }}
+
+       <div class="field">
+    <label>Report Location</label>
+
+    <p>Allow MtaaCare to detect your current location automatically.</p>
+
+    <button type="button" id="get-location">
+        Use My Current Location
+    </button>
+
+    <p id="location-status">
+        Location has not been detected yet.
+    </p>
+</div>
+
+<button type="submit">Submit Report</button>
+
+    </form>
+
+    <br>
+
+    <a class="back" href="{% url 'resident-dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const countySelect = document.getElementById('id_county_location');
+    const constituencySelect = document.getElementById('id_constituency_location');
+    const wardSelect = document.getElementById('id_ward_location');
+
+    countySelect.addEventListener('change', function () {
+
+        const countyId = this.value;
+
+        constituencySelect.innerHTML = '<option value="">Choose Constituency</option>';
+        wardSelect.innerHTML = '<option value="">Choose Ward</option>';
+
+        if (countyId) {
+            fetch(`/locations/constituencies/?county_id=${countyId}`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.id;
+                        option.textContent = item.name;
+                        constituencySelect.appendChild(option);
+                    });
+                });
+        }
+    });
+
+    constituencySelect.addEventListener('change', function () {
+
+        const constituencyId = this.value;
+
+        wardSelect.innerHTML = '<option value="">Choose Ward</option>';
+
+        if (constituencyId) {
+            fetch(`/locations/wards/?constituency_id=${constituencyId}`)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(item => {
+                        const option = document.createElement('option');
+                        option.value = item.id;
+                        option.textContent = item.name;
+                        wardSelect.appendChild(option);
+                    });
+                });
+        }
+    });
+
+});
+    const categorySelect = document.getElementById('id_category');
+    const categoryHelp = document.getElementById('category-help');
+
+    const categoryDescriptions = {
+        'ROAD': 'Potholes, damaged roads and broken bridges.',
+        'WATER': 'Water leaks, pipe damage and water shortages.',
+        'WASTE': 'Uncollected garbage and illegal dumping.',
+        'DRAINAGE': 'Blocked drains, broken drainage and flooding.',
+        'POWER': 'Power blackouts and electricity faults.',
+        'OTHER': 'Any community problem not listed above.'
+    };
+
+    function updateCategoryHelp() {
+        categoryHelp.textContent = categoryDescriptions[categorySelect.value]
+            || 'Choose the category that best describes your community problem.';
+    }
+
+    categorySelect.addEventListener('change', updateCategoryHelp);
+    updateCategoryHelp();
+
+        // Automatically detect the resident's current location
+    const locationButton = document.getElementById('get-location');
+    const locationStatus = document.getElementById('location-status');
+
+    locationButton.addEventListener('click', function () {
+
+        if (!navigator.geolocation) {
+            locationStatus.textContent =
+                'Your browser does not support location detection.';
+            return;
+        }
+
+        locationStatus.textContent = 'Requesting location permission...';
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                document.getElementById('id_latitude').value = latitude.toFixed(8);
+                document.getElementById('id_longitude').value = longitude.toFixed(8);
+               
+                locationStatus.textContent =
+                     'Location detected: ' +
+                      latitude.toFixed(8) + ', ' +
+                      longitude.toFixed(8);
+                locationButton.textContent = 'Location Detected';
+            },
+
+            function (error) {
+                if (error.code === error.PERMISSION_DENIED) {
+                    locationStatus.textContent =
+                        'Location permission denied. You can still submit your report using your area details.';
+                } else {
+                    locationStatus.textContent =
+                        'Could not detect location. Please try again or submit using your area details.';
+                }
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 60000
+            }
+        );
+    });
+</script>
+</body>
+</html>

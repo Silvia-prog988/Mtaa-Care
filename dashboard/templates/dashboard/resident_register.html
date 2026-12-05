@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create MtaaCare Account</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .register-container {
+            max-width: 500px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #173d2a;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+         .password-toggle {
+           display: flex;
+           flex-direction: row;
+           align-items: center;
+           justify-content: flex-start;
+           gap: 6px;
+           margin-top: 8px;
+        }
+
+         .password-toggle input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            padding: 0;
+            flex: 0 0 15px;
+       }
+
+        .password-toggle label {
+          display: inline-block;
+          width: auto;
+          margin: 0;
+          padding: 0;
+          font-size: 13px;
+          font-weight: normal;
+          line-height: 15px;
+}
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 25px;
+            background: #173d2a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #24583d;
+        }
+
+        .error {
+            color: #b00020;
+            font-size: 14px;
+        }
+
+        .login-link {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <h1>Join MtaaCare</h1>
+
+    <p>Create an account to report and track community issues.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+        {% if field.name == 'password1' or field.name == 'password2' %}
+            {{ field }}
+        <div class="password-toggle">
+             <input type="checkbox"
+                 id="show_{{ field.name }}"
+                 onchange="togglePassword('{{ field.auto_id }}', this)">
+
+            <label for="show_{{ field.name }}">Show password</label>
+        </div>
+        {% else %}
+           {{ field }}
+        {% endif %}
+        {% if field.name == 'email' %}
+          <small>Email is optional. Your phone number is required for registration.</small>
+        {% endif %}
+
+            {% for error in field.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a href="{% url 'resident-login' %}">Log in here</a>
+    </p>
+
+</div>
+<script>
+    function togglePassword(fieldId, checkbox) {
+        const passwordField = document.getElementById(fieldId);
+
+        if (checkbox.checked) {
+            passwordField.type = "text";
+        } else {
+            passwordField.type = "password";
+        }
+    }
+</script>
+</body>
+</html>

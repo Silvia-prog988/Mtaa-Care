@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MtaaCare | Team Dashboard</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #333;
+}
+
+header {
+    background: #173d2a;
+    color: white;
+    padding: 25px 35px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #d6e8e2;
+}
+
+main {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.welcome {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+h2 {
+    color: #173d2a;
+}
+
+.report-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.report-card h3 {
+    margin-top: 0;
+    color: #173d2a;
+}
+
+.details {
+    line-height: 1.8;
+}
+
+.status {
+    font-weight: bold;
+    color: #176b45;
+}
+
+.priority {
+    font-weight: bold;
+    color: #c0392b;
+}
+
+.update-button {
+    display: inline-block;
+    background: #173d2a;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-bottom: 12px;
+    transition: background 0.3s ease;
+}
+
+.update-button:hover {
+    background: #24583d;
+}
+
+.empty {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 20px;
+    }
+
+    main {
+        margin-top: 20px;
+        padding: 0 12px;
+    }
+
+    .report-card,
+    .welcome {
+        padding: 18px;
+    }
+}
+.logout-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 30px;
+}
+
+.logout-section button {
+    background: #173d2a;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-section button:hover {
+    background: #24583d;
+}
+.dashboard-logo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.dashboard-logo img {
+    width: 250px;
+    height: auto;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+        <div class="dashboard-logo">
+           <img src="{% static 'images/mtaacare-logo.png' %}?v=2" alt="MtaaCare Logo">
+    <h1>MtaaCare</h1>
+    <p>Response Team Dashboard</p>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome, {{ request.user.full_name }}</h2>
+        <p>Here are the community reports assigned to you.</p>
+    </section>
+
+    <h2>My Assigned Reports</h2>
+
+    {% for report in reports %}
+    <a href="{% url 'update-team-report' report.pk %}" class="update-button">
+    Update Report
+
+    </a>
+
+        <div class="report-card">
+
+            <h3>{{ report.title }}</h3>
+
+            <div class="details">
+
+                <p><strong>Category:</strong> {{ report.get_category_display }}</p>
+
+                <p><strong>Description:</strong> {{ report.description }}</p>
+
+                <p><strong>Location:</strong>
+                    {{ report.county }}, {{ report.ward }}, {{ report.estate }}
+                </p>
+
+                <p><strong>Status:</strong>
+                    <span class="status">{{ report.get_status_display }}</span>
+                </p>
+
+                <p><strong>Priority:</strong>
+                    <span class="priority">{{ report.get_priority_display }}</span>
+                </p>
+
+                <p><strong>AI Category:</strong> {{ report.ai_category }}</p>
+
+                <p><strong>AI Urgency:</strong> {{ report.ai_urgency }}</p>
+
+                <p><strong>Created:</strong> {{ report.created_at }}</p>
+
+                <p><strong>Last Updated:</strong> {{ report.updated_at }}</p>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No reports assigned yet.</h3>
+            <p>New assigned community reports will appear here.</p>
+        </div>
+
+    {% endfor %}
+
+</main>
+<div class="logout-section">
+    <form method="POST" action="{% url 'user-logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+</body>
+</html>

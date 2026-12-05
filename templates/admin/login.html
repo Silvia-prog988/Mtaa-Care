@@ -1,0 +1,261 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Remove unnecessary admin navigation on the login page */
+    body.login #breadcrumbs,
+    body.login #nav-sidebar,
+    body.login #nav-sidebar-resizer,
+    body.login .toggle-nav-sidebar,
+    body.login #nav-filter {
+        display: none !important;
+    }
+
+    body.login #content {
+        padding: 20px;
+    }
+
+    body.login #content-main {
+        float: none;
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+    /* Overall login page layout */
+    .login-page {
+        width: 100%;
+        max-width: 480px;
+        margin: 30px auto 50px;
+        padding: 0 16px;
+        box-sizing: border-box;
+     }
+    .login-logo {
+       text-align: center;
+       margin-bottom: 15px;
+    }
+
+    .login-logo img {
+         width: 180px;
+         height: auto;
+         max-width: 100%;
+    }
+    /* MtaaCare branding - separate from the login card */
+    .login-brand {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .login-brand h2 {
+        color: #267044;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .login-brand p {
+        color: var(--body-quiet-color);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Login card */
+    #login-form {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 32px;
+        margin: 0;
+        background: var(--body-bg);
+        color: var(--body-fg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .login-title {
+        text-align: center;
+        font-size: 23px;
+        font-weight: 700;
+        margin: 0 0 25px;
+        color: var(--body-fg);
+    }
+
+    /* Form fields */
+    #login-form .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        padding: 0;
+        margin-bottom: 22px;
+    }
+
+    #login-form .form-row label {
+        font-weight: 600;
+        color: var(--body-fg);
+    }
+
+    #login-form input[type="text"],
+    #login-form input[type="password"] {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        box-sizing: border-box;
+        border: 1px solid var(--border-color);
+        border-radius: 7px;
+        background: var(--body-bg);
+        color: var(--body-fg);
+    }
+
+    #login-form input:focus {
+        outline: 2px solid #267044;
+        outline-offset: 1px;
+    }
+
+    /* Show password */
+    #show-password-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+    }
+
+    #show-password-row input {
+        margin: 0;
+    }
+
+    #show-password-row label {
+        font-size: 13px;
+        font-weight: 400 !important;
+        cursor: pointer;
+    }
+
+    /* Login button */
+    #login-form .submit-row {
+        margin: 25px 0 0;
+        padding: 0;
+        text-align: center;
+        background: transparent;
+        border: none;
+    }
+
+    #login-form input[type="submit"] {
+        width: 100%;
+        min-height: 45px;
+        padding: 12px;
+        background: #173d2a;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    #login-form input[type="submit"]:hover {
+        background: #24583b;
+    }
+
+    /* Login errors */
+    #login-form .errornote {
+        margin-bottom: 18px;
+    }
+
+    /* Smaller screens */
+    @media (max-width: 480px) {
+        .login-page {
+            margin-top: 20px;
+            padding: 0 10px;
+        }
+
+        #login-form {
+            padding: 24px 20px;
+        }
+
+        .login-brand h2 {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="login-brand">
+
+    <div class="login-logo">
+        <img src="{% static 'images/mtaacare-logo.png' %}?v=2"
+             alt="MtaaCare Logo">
+    </div>
+
+    <h2>MtaaCare</h2>
+    <p>Administrator Portal</p>
+
+</div>
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+
+        <h1 class="login-title">Log in</h1>
+
+        {% if form.errors %}
+            <p class="errornote">
+                Your username or password was incorrect. Please try again.
+            </p>
+        {% endif %}
+
+        <div class="form-row">
+            {{ form.username.errors }}
+            <label for="{{ form.username.id_for_label }}">Username:</label>
+            {{ form.username }}
+        </div>
+
+        <div class="form-row">
+            {{ form.password.errors }}
+            <label for="{{ form.password.id_for_label }}">Password:</label>
+            {{ form.password }}
+
+            <div id="show-password-row">
+                <input type="checkbox" id="show-password">
+                <label for="show-password">Show password</label>
+            </div>
+            <a href="{% url 'password_reset' %}" style="display: block; text-align: right; margin: 10px 0; color: #173d2a; font-size: 13px;">
+                Forgot Password?
+            </a>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="submit-row">
+            <input type="submit" value="Log in">
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const password = document.getElementById('id_password');
+    const checkbox = document.getElementById('show-password');
+
+    if (password && checkbox) {
+        checkbox.addEventListener('change', function () {
+            password.type = checkbox.checked ? 'text' : 'password';
+        });
+    }
+
+    // Remove the unwanted permission notice if it appears.
+    document.querySelectorAll('p').forEach(function (paragraph) {
+        if (paragraph.textContent.includes(
+            'You don’t have permission to view or edit anything.'
+        )) {
+            paragraph.remove();
+        }
+    });
+});
+</script>
+
+{% endblock %}

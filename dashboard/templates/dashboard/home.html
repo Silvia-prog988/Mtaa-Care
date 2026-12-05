@@ -1,0 +1,302 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MtaaCare | Report • Resolve • Thrive</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f5ef;
+            color: #26352c;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 12px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid #e8e8df;
+        }
+
+        .logo {
+            width: 210px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #173d2a;
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: #6b9b59;
+        }
+
+        .hero {
+            min-height: 480px;
+            padding: 80px 7%;
+            display: flex;
+            align-items: center;
+            background: #e9f0e5;
+        }
+
+        .hero-content {
+            max-width: 720px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1.2;
+            color: #173d2a;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 620px;
+            margin-bottom: 30px;
+            color: #46554a;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 13px 25px;
+            background: #173d2a;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #28583b;
+        }
+
+        .secondary-button {
+            background: transparent;
+            color: #173d2a;
+            border: 2px solid #173d2a;
+            margin-left: 10px;
+        }
+
+        .secondary-button:hover {
+            background: #173d2a;
+            color: white;
+        }
+
+        .section {
+            padding: 65px 7%;
+            text-align: center;
+        }
+
+        .section h2 {
+            color: #173d2a;
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .section-intro {
+            max-width: 700px;
+            margin: 0 auto 35px;
+            color: #59645b;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .step-card {
+            background: white;
+            padding: 30px 22px;
+            border-radius: 10px;
+            border: 1px solid #e8e8df;
+        }
+
+        .step-number {
+            background: #e9f0e5;
+            color: #173d2a;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+
+        .step-card h3 {
+            color: #173d2a;
+            margin-bottom: 10px;
+        }
+
+        .access-section {
+            background: #ffffff;
+        }
+
+        .access-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        footer {
+            background: #173d2a;
+            color: #ffffff;
+            text-align: center;
+            padding: 25px 7%;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 60px 7%;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .secondary-button {
+                margin: 10px 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{% url 'home' %}">
+        <img src="{% static 'images/mtaacare-logo.png' %}"
+             alt="MtaaCare Logo"
+             class="logo">
+    </a>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#access">Login</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Building Better Communities, Together.</h1>
+
+        <p>
+            MtaaCare makes it easier for residents to report community
+            issues, track progress and work together towards safer,
+            cleaner and better neighbourhoods.
+        </p>
+
+        <a href="{% url 'resident-login' %}" class="button">
+            Report an Issue
+        </a>
+
+        <a href="#how-it-works" class="button secondary-button">
+            Learn More
+        </a>
+    </div>
+</section>
+
+<section class="section" id="how-it-works">
+    <h2>How MtaaCare Works</h2>
+
+    <p class="section-intro">
+        A simple way to bring community concerns to the attention
+        of the people responsible for resolving them.
+    </p>
+
+    <div class="steps">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Report an Issue</h3>
+            <p>
+                Residents submit concerns such as damaged roads,
+                water problems, waste and blocked drainage.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Review and Assign</h3>
+            <p>
+                Administrators review reports and assign them
+                to the appropriate response teams.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Track Progress</h3>
+            <p>
+                Residents follow updates as their reported
+                community issues are addressed.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section access-section" id="access">
+    <h2>Access MtaaCare</h2>
+
+    <p class="section-intro">
+        Sign in to access the services available to your role.
+    </p>
+       <div class="access-links">
+    <a href="{% url 'resident-home' %}" class="button">
+        Resident Login / Register
+    </a>
+    </div>
+</section>
+
+<footer>
+    <p><strong>MtaaCare</strong> — Report • Resolve • Thrive</p>
+    <p>Working together for better communities.</p>
+</footer>
+
+</body>
+</html>

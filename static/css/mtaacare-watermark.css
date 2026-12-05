@@ -1,0 +1,19 @@
+/* MtaaCare watermark */
+body {
+    position: relative;
+    isolation: isolate;
+}
+
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../images/mtaacare-logo.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: min(55vw, 420px);
+    opacity: 0.045;
+    pointer-events: none;
+    z-index: -1;
+}

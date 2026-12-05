@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MtaaCare</title>
+    <link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #173d2a;
+        }
+
+        .welcome {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .stat-card h3 {
+            color: #555;
+            font-size: 15px;
+        }
+
+        .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #173d2a;
+        }
+
+        .reports {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            color: #173d2a;
+        }
+        .logout-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.logout-section button {
+    background: #173d2a;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-section button:hover {
+    background: #24583d;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>MtaaCare Admin Dashboard</h1>
+
+    <div class="welcome">
+        <h2>Welcome, {{ request.user.full_name }}!</h2>
+        <p>Monitor and manage community reports across Kenya.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Reports</h3>
+            <p class="number">{{ total_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Submitted</h3>
+            <p class="number">{{ submitted_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Under Review</h3>
+            <p class="number">{{ reviewing_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Assigned</h3>
+            <p class="number">{{ assigned_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>In Progress</h3>
+            <p class="number">{{ in_progress_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Resolved</h3>
+            <p class="number">{{ resolved_reports }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Urgent Reports</h3>
+            <p class="number">{{ urgent_reports }}</p>
+        </div>
+
+    </div>
+    <div class="map-section">
+    <h2>Community Reports Map</h2>
+    <p>
+    <strong>Mapped Reports:</strong> {{ map_reports|length }}
+    out of {{ total_reports }} total reports
+    </p>
+    <p>View reported community issues across Kenya.</p>
+    <label for="map-category">Filter map by category:</label>
+
+    <select id="map-category" style="padding: 8px; margin: 10px;">
+    <option value="ALL">All Categories</option>
+    <option value="ROAD">Road</option>
+    <option value="WATER">Water</option>
+    <option value="WASTE">Waste</option>
+    <option value="DRAINAGE">Drainage</option>
+    <option value="POWER">Power</option>
+    <option value="OTHER">Other</option>
+    </select>
+    <div id="report-map" style="height: 450px; width: 100%; border-radius: 10px;"></div>
+    </div>
+    <div style="margin-top: 15px;">
+    <strong>Priority Legend:</strong>
+    <span style="color: red;">● Urgent</span>
+    <span style="color: orange;">● High</span>
+    <span style="color: goldenrod;">● Medium</span>
+    <span style="color: green;">● Low</span>
+    </div>
+
+    <div class="reports">
+
+        <h2>Recent Community Reports</h2>
+        <form method="GET">
+    <label for="county">Filter by County:</label>
+
+    <select name="county" id="county">
+        <option value="">All Counties</option>
+
+        {% for county in counties %}
+            <option value="{{ county.name }}"
+                {% if selected_county == county.name %}selected{% endif %}>
+                {{ county.name }}
+            </option>
+        {% endfor %}
+
+    </select>
+
+    <label for="category">Filter by Category:</label>
+
+    <select name="category" id="category">
+        <option value="">All Categories</option>
+
+        <option value="ROAD" {% if selected_category == 'ROAD' %}selected{% endif %}>
+            Road Damage
+        </option>
+
+        <option value="WATER" {% if selected_category == 'WATER' %}selected{% endif %}>
+            Water Issues
+        </option>
+
+        <option value="WASTE" {% if selected_category == 'WASTE' %}selected{% endif %}>
+            Waste Management
+        </option>
+
+        <option value="DRAINAGE" {% if selected_category == 'DRAINAGE' %}selected{% endif %}>
+            Drainage
+        </option>
+
+        <option value="POWER" {% if selected_category == 'POWER' %}selected{% endif %}>
+            Power Outages
+        </option>
+
+        <option value="OTHER" {% if selected_category == 'OTHER' %}selected{% endif %}>
+            Other Issues
+        </option>
+    </select>
+
+    <label for="priority">Filter by Priority:</label>
+
+    <select name="priority" id="priority">
+        <option value="">All Priorities</option>
+
+        <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>
+            Low
+        </option>
+
+        <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>
+            Medium
+        </option>
+
+        <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>
+            High
+        </option>
+
+        <option value="URGENT" {% if selected_priority == 'URGENT' %}selected{% endif %}>
+            Urgent
+        </option>
+    </select>
+
+    <button type="submit">Filter</button>
+</form>
+
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>County</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Assigned To</th>
+                    <th>Assign Team</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for report in recent_reports %}
+
+                <tr>
+                    <td>{{ report.title }}</td>
+                    <td>{{ report.get_category_display }}</td>
+                    <td>{{ report.county }}</td>
+                    <td>{{ report.get_status_display }}</td>
+                    <td>{{ report.get_priority_display }}</td>
+                    <td>
+                      
+<td>
+    {% if report.assigned_to %}
+        {{ report.assigned_to.full_name }}
+    {% else %}
+        Not assigned
+    {% endif %}
+</td>
+
+<td>
+    <form method="POST" action="{% url 'assign-report' report.pk %}">
+        {% csrf_token %}
+
+        <select name="team_id" required>
+            <option value="">Choose Team Member</option>
+
+            {% for team in teams %}
+                <option value="{{ team.id }}"
+                    {% if report.assigned_to_id == team.id %}selected{% endif %}>
+                    {{ team.full_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Assign</button>
+    </form>
+</td>
+
+<td>{{ report.created_at|date:"d M Y" }}</td>
+  
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8">No community reports available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+<div class="logout-section">
+    <form method="POST" action="{% url 'user-logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</div>
+{{ map_reports|json_script:"map-reports-data" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Initialize map centered on Kenya
+    const map = L.map('report-map').setView([-0.0236, 37.9062], 6);
+
+    // Load OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Get report data from Django
+    const reports = JSON.parse(
+        document.getElementById('map-reports-data').textContent
+    );
+
+    // Add a marker for every report with GPS coordinates
+    const markers = [];
+
+function displayReports(category = 'ALL') {
+
+    markers.forEach(marker => map.removeLayer(marker));
+    markers.length = 0;
+
+    reports.forEach(report => {
+
+        if (category !== 'ALL' && report.category !== category) {
+            return;
+        }
+
+        const latitude = Number(report.latitude);
+        const longitude = Number(report.longitude);
+
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            return;
+        }
+
+        let markerColor = 'green';
+
+        if (report.priority === 'URGENT') {
+            markerColor = 'red';
+        } else if (report.priority === 'HIGH') {
+            markerColor = 'orange';
+        } else if (report.priority === 'MEDIUM') {
+            markerColor = 'gold';
+        }
+
+        const marker = L.circleMarker([latitude, longitude], {
+            radius: 9,
+            color: markerColor,
+            fillColor: markerColor,
+            fillOpacity: 0.8
+        }).addTo(map);
+
+        const popup = document.createElement('div');
+
+        const title = document.createElement('strong');
+        title.textContent = report.title;
+
+        const details = document.createElement('p');
+        details.textContent =
+            'Category: ' + report.category +
+            ' | Status: ' + report.status +
+            ' | Priority: ' + report.priority;
+
+        popup.appendChild(title);
+        popup.appendChild(details);
+
+        marker.bindPopup(popup);
+
+        markers.push(marker);
+    });
+}
+
+displayReports();
+
+document.getElementById('map-category').addEventListener('change', function() {
+    displayReports(this.value);
+});
+
+</script>
+</body>
+</html>
