@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -5,262 +6,473 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resident Dashboard | MtaaCare</title>
+
     <link rel="stylesheet" href="{% static 'css/mtaacare-watermark.css' %}">
 
-   <style>
-* {
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    margin: 0;
-    padding: 30px 20px;
-    color: #333;
-}
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f2;
+            color: #303b34;
+        }
 
-.container {
-    max-width: 1000px;
-    margin: auto;
-}
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
 
-h1 {
-    color: #173d2a;
-    margin-bottom: 25px;
-}
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #173d2a;
+            color: white;
+            padding: 28px 20px;
+            flex-shrink: 0;
+        }
 
-h2 {
-    color: #173d2a;
-}
+        .sidebar-logo {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
 
-.welcome {
-    background:white;
-    padding: 25px;
-    border-radius: 12px;
-    margin-bottom: 30px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
+        .sidebar-logo img {
+            width: 165px;
+            max-width: 100%;
+        }
 
-.welcome p {
-    line-height: 1.6;
-}
+        .sidebar h3 {
+            font-size: 13px;
+            color: #b9d1c0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 30px 10px 15px;
+        }
 
-.report {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
 
-.report h3 {
-    color: #173d2a;
-    margin-top: 0;
-}
+        .nav-link.active,
+        .nav-link:hover {
+            background: #2b6042;
+        }
 
-.report p {
-    line-height: 1.6;
-}
+        /* Main area */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
 
-.status {
-    color: #173d2a;
-    font-weight: bold;
-}
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
 
-.button {
-    display: inline-block;
-    background: #173d2a;
-    color: white;
-    padding: 12px 20px;
-    text-decoration: none;
-    border-radius: 6px;
-    font-weight: bold;
-    transition: background 0.3s ease;
-}
+        .topbar h1 {
+            margin: 0;
+            color: #173d2a;
+            font-size: 27px;
+        }
 
-.button:hover {
-    background: #24583d;
-}
+        .logout-button {
+            background: white;
+            color: #173d2a;
+            border: 1px solid #dce5dd;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
-.ai-assessment {
-    background: #f1f5f2;
-    padding: 15px;
-    border-left: 4px solid #173d2a;
-    border-radius: 6px;
-    margin: 20px 0;
-}
+        .logout-button:hover {
+            background: #edf3ee;
+        }
 
-.ai-assessment h4 {
-    color: #173d2a;
-    margin-top: 0;
-}
+        /* Welcome section */
+        .welcome {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
 
-.report hr {
-    border: none;
-    border-top: 1px solid #e5e7eb;
-    margin: 22px 0;
-}
+        .welcome h2 {
+            color: #173d2a;
+            margin: 0 0 10px;
+        }
 
-.logout-section {
-    display: flex;
-    justify-content: flex-end;
-    max-width: 1000px;
-    margin: 25px auto 0;
-}
+        .welcome p {
+            color: #68746c;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
 
-.logout-section button {
-    background: #173d2a;
-    color: white;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
+        .mtaa-id {
+            font-weight: bold;
+            color: #24583d !important;
+        }
 
-.logout-section button:hover {
-    background: #24583d;
-}
+        .button {
+            display: inline-block;
+            background: #24583d;
+            color: white;
+            text-decoration: none;
+            padding: 13px 19px;
+            border-radius: 8px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
 
-@media (max-width: 600px) {
-    body {
-        padding: 20px 12px;
-    }
+        .button:hover {
+            background: #173d2a;
+        }
 
-    .welcome,
-    .report {
-        padding: 18px;
-    }
+        /* Summary cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
 
-    h1 {
-        font-size: 24px;
-    }
-}
-.dashboard-logo {
-    text-align: center;
-    margin-bottom: 20px;
-}
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
 
-.dashboard-logo img {
-    width: 180px;
-    height: auto;
-}
-</style>    
+        .summary-card p {
+            color: #718078;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        .summary-card h3 {
+            color: #173d2a;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        /* Reports */
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            color: #173d2a;
+            margin: 0;
+        }
+
+        .report {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .report h3 {
+            color: #173d2a;
+            margin-top: 0;
+        }
+
+        .report p {
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            color: #24583d;
+            font-weight: bold;
+        }
+
+        .ai-assessment {
+            background: #f1f5f2;
+            padding: 18px;
+            border-left: 4px solid #24583d;
+            border-radius: 8px;
+            margin: 22px 0;
+        }
+
+        .ai-assessment h4 {
+            color: #173d2a;
+            margin-top: 0;
+        }
+
+        .report hr {
+            border: none;
+            border-top: 1px solid #e5eae6;
+            margin: 22px 0;
+        }
+
+        .updates-heading {
+            color: #173d2a;
+        }
+
+        .empty-message {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            color: #68746c;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar {
+                width: 205px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .sidebar-logo {
+                padding-bottom: 15px;
+            }
+
+            .sidebar-logo img {
+                width: 130px;
+            }
+
+            .sidebar h3 {
+                margin-top: 15px;
+            }
+
+            .main-content {
+                padding: 20px 14px;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .welcome {
+                display: block;
+                padding: 20px;
+            }
+
+            .welcome .button {
+                margin-top: 15px;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 16px;
+            }
+
+            .summary-card h3 {
+                font-size: 23px;
+            }
+
+            .report {
+                padding: 18px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
-        <div class="dashboard-logo">
-           <img src="{% static 'images/mtaacare-logo.png' %}?v=2" alt="MtaaCare Logo">
+<div class="dashboard">
 
-    <h1>MtaaCare Resident Dashboard</h1>
+    <aside class="sidebar">
 
-    <div class="welcome">
-        <h2>Welcome, {{ request.user.full_name }}!</h2>
-        <p>Your MtaaCare ID: {{ request.user.mtaa_id }}</p>
-        <p>Track the community issues you have reported.</p>
-      
-
-        <a href="{% url 'submit-report' %}" class="button">
-    Submit a New Report
-</a>
-    </div>
-
-    <h2>My Reports</h2>
-
-    {% for report in reports %}
-
-        <div class="report">
-
-            <h3>{{ report.title }}</h3>
-
-            <p><strong>Category:</strong> {{ report.get_category_display }}</p>
-
-            <p><strong>Location:</strong>
-                {{ report.county }}, {{ report.ward }}, {{ report.estate }}
-            </p>
-
-            <p><strong>Status:</strong>
-                <span class="status">{{ report.get_status_display }}</span>
-            </p>
-
-            <p><strong>Priority:</strong> {{ report.get_priority_display }}</p>
-            <div class="ai-assessment">
-              <h4>AI Assessment</h4>
-
-                <p>
-                   <strong>AI Category:</strong>
-                   {{ report.ai_category }}
-                </p>
-
-                <p>
-                   <strong>AI Urgency:</strong>
-                   {{ report.ai_urgency }}
-                </p>
-
-                <p>
-                   <strong>Category Explanation:</strong>
-                    {{ report.ai_analysis }}
-                 </p>
-                </div>
-
-            <p><strong>Date submitted:</strong> {{ report.created_at }}</p>
-            <hr>
-
-<h4>Progress Updates</h4>
-
-{% for update in report.updates.all %}
-{% if update.id in unread_update_ids %}
-    <p><strong>NEW UPDATE</strong></p>
-{% endif %}
-
-    <p>
-        <strong>Status:</strong>
-        {{ update.get_new_status_display|default:update.new_status }}
-    </p>
-
-    <p>
-        <strong>Update:</strong>
-        {{ update.comment|default:"No comment provided." }}
-    </p>
-
-    <p>
-        <strong>Updated by:</strong>
-        {% if update.updated_by %}
-            {{ update.updated_by.full_name }}
-        {% else %}
-            MtaaCare Team
-        {% endif %}
-    </p>
-
-    <p>
-        <strong>Date:</strong> {{ update.created_at }}
-    </p>
-
-{% empty %}
-
-    <p>No progress updates yet. Check back later.</p>
-
-{% endfor %}
-
+        <div class="sidebar-logo">
+            <img src="{% static 'images/mtaacare-logo.png' %}?v=2"
+                 alt="MtaaCare Logo">
         </div>
 
-    {% empty %}
+        <h3>Menu</h3>
 
-        <p>You have not submitted any reports yet.</p>
+        <a href="#dashboard" class="nav-link active">Dashboard</a>
+        <a href="#my-reports" class="nav-link">My Reports</a>
+        <a href="{% url 'submit-report' %}" class="nav-link">Submit a Report</a>
 
-    {% endfor %}
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <div class="topbar">
+            <h1>Resident Dashboard</h1>
+
+            <form method="POST" action="{% url 'user-logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
+
+        <section class="welcome">
+
+            <div>
+                <h2>Welcome, {{ request.user.full_name }}!</h2>
+
+                <p class="mtaa-id">
+                    Your MtaaCare ID: {{ request.user.mtaa_id }}
+                </p>
+
+                <p>Track the community issues you have reported.</p>
+            </div>
+
+            <a href="{% url 'submit-report' %}" class="button">
+                + Submit a New Report
+            </a>
+
+        </section>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <p>Total Reports</p>
+                <h3>{{ reports|length }}</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>Submitted</p>
+                <h3>{{ reports|dictsort:"status"|length }}</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>In Progress</p>
+                <h3>—</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>Resolved</p>
+                <h3>—</h3>
+            </div>
+
+        </section>
+
+        <section id="my-reports">
+
+            <div class="section-heading">
+                <h2>My Reports</h2>
+            </div>
+
+            {% for report in reports %}
+
+                <div class="report">
+
+                    <h3>{{ report.title }}</h3>
+
+                    <p><strong>Category:</strong> {{ report.get_category_display }}</p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ report.county }}, {{ report.ward }}, {{ report.estate }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status">{{ report.get_status_display }}</span>
+                    </p>
+
+                    <p><strong>Priority:</strong> {{ report.get_priority_display }}</p>
+
+                    <div class="ai-assessment">
+                        <h4>AI Assessment</h4>
+
+                        <p><strong>AI Category:</strong> {{ report.ai_category }}</p>
+
+                        <p><strong>AI Urgency:</strong> {{ report.ai_urgency }}</p>
+
+                        <p><strong>Category Explanation:</strong> {{ report.ai_analysis }}</p>
+                    </div>
+
+                    <p><strong>Date submitted:</strong> {{ report.created_at }}</p>
+
+                    <hr>
+
+                    <h4 class="updates-heading">Progress Updates</h4>
+
+                    {% for update in report.updates.all %}
+
+                        {% if update.id in unread_update_ids %}
+                            <p><strong>NEW UPDATE</strong></p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ update.get_new_status_display|default:update.new_status }}
+                        </p>
+
+                        <p>
+                            <strong>Update:</strong>
+                            {{ update.comment|default:"No comment provided." }}
+                        </p>
+
+                        <p>
+                            <strong>Updated by:</strong>
+                            {% if update.updated_by %}
+                                {{ update.updated_by.full_name }}
+                            {% else %}
+                                MtaaCare Team
+                            {% endif %}
+                        </p>
+
+                        <p><strong>Date:</strong> {{ update.created_at }}</p>
+
+                    {% empty %}
+
+                        <p>No progress updates yet. Check back later.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            {% empty %}
+
+                <p class="empty-message">You have not submitted any reports yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
 
 </div>
-<div class="logout-section">
-    <form method="POST" action="{% url 'user-logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</div>
+
 </body>
 </html>
