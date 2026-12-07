@@ -34,22 +34,81 @@ def team_login(request):
 
     return render(request, 'dashboard/team_login.html')
 
+
 @login_required(login_url='team-login')
 def team_dashboard(request):
 
     if request.user.role != 'TEAM':
         return render(request, 'dashboard/access_denied.html')
 
-    reports = Report.objects.filter(
+    assigned_reports = Report.objects.filter(
         assigned_to=request.user
-    ).order_by('-created_at')
+    )
+
+    status_filters = [
+        ('SUBMITTED', 'Submitted'),
+        ('REVIEWING', 'Reviewing'),
+        ('ASSIGNED', 'Assigned'),
+        ('IN_PROGRESS', 'In Progress'),
+        ('RESOLVED', 'Resolved'),
+        ('REJECTED', 'Rejected'),
+    ]
+
+    priority_filters = [
+        ('LOW', 'Low'),
+        ('MEDIUM', 'Medium'),
+        ('HIGH', 'High'),
+        ('URGENT', 'Urgent'),
+    ]
+
+    selected_status = request.GET.get('status', '')
+    selected_priority = request.GET.get('priority', '')
+
+    valid_statuses = [item[0] for item in status_filters]
+    valid_priorities = [item[0] for item in priority_filters]
+
+    if selected_status not in valid_statuses:
+        selected_status = ''
+
+    if selected_priority not in valid_priorities:
+        selected_priority = ''
+
+    reports = assigned_reports
+
+    if selected_status:
+        reports = reports.filter(status=selected_status)
+
+    if selected_priority:
+        reports = reports.filter(priority=selected_priority)
+
+    reports = reports.order_by('-created_at')
+
+    status_counts = {
+        status: assigned_reports.filter(status=status).count()
+        for status, label in status_filters
+    }
+
+    priority_counts = {
+        priority: assigned_reports.filter(priority=priority).count()
+        for priority, label in priority_filters
+    }
 
     context = {
         'reports': reports,
+        'status_filters': status_filters,
+        'priority_filters': priority_filters,
+        'status_counts': status_counts,
+        'priority_counts': priority_counts,
+        'selected_status': selected_status,
+        'selected_priority': selected_priority,
+        'total_assigned_reports': assigned_reports.count(),
     }
 
-    return render(request, 'dashboard/team_dashboard.html', context)
-
+    return render(
+        request,
+        'dashboard/team_dashboard.html',
+        context
+    )
 
 #function allows a response team member to update the status of a report assigned to them
 @login_required(login_url='team-login')

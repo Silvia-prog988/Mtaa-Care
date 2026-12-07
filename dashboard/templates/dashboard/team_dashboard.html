@@ -1,225 +1,452 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MtaaCare | Team Dashboard</title>
-<style>
-* {
-    box-sizing: border-box;
-}
+    <title>Response Team Dashboard | MtaaCare</title>
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    color: #333;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-header {
-    background: #173d2a;
-    color: white;
-    padding: 25px 35px;
-}
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f2;
+            color: #303b34;
+        }
 
-header h1 {
-    margin: 0;
-}
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
 
-header p {
-    margin-bottom: 0;
-    color: #d6e8e2;
-}
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #173d2a;
+            color: white;
+            padding: 28px 20px;
+            flex-shrink: 0;
+        }
 
-main {
-    max-width: 1000px;
-    margin: 30px auto;
-    padding: 0 20px;
-}
+        .sidebar-logo {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
 
-.welcome {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    margin-bottom: 30px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
+        .sidebar-logo img {
+            width: 165px;
+            max-width: 100%;
+        }
 
-h2 {
-    color: #173d2a;
-}
+        .sidebar h3 {
+            font-size: 13px;
+            color: #b9d1c0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 30px 10px 15px;
+        }
 
-.report-card {
-    background: white;
-    padding: 25px;
-    margin-bottom: 20px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
 
-.report-card h3 {
-    margin-top: 0;
-    color: #173d2a;
-}
+        .nav-link.active,
+        .nav-link:hover {
+            background: #2b6042;
+        }
 
-.details {
-    line-height: 1.8;
-}
+        /* Main content */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
 
-.status {
-    font-weight: bold;
-    color: #176b45;
-}
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
 
-.priority {
-    font-weight: bold;
-    color: #c0392b;
-}
+        .topbar h1 {
+            margin: 0;
+            color: #173d2a;
+            font-size: 27px;
+        }
 
-.update-button {
-    display: inline-block;
-    background: #173d2a;
-    color: white;
-    padding: 11px 18px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: bold;
-    margin-bottom: 12px;
-    transition: background 0.3s ease;
-}
+        .logout-button {
+            background: white;
+            color: #173d2a;
+            border: 1px solid #dce5dd;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
-.update-button:hover {
-    background: #24583d;
-}
+        .logout-button:hover {
+            background: #edf3ee;
+        }
 
-.empty {
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    text-align: center;
-}
+        /* Welcome */
+        .welcome {
+            background: white;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.04);
+        }
 
-@media (max-width: 600px) {
-    header {
-        padding: 20px;
-    }
+        .welcome h2 {
+            color: #173d2a;
+            margin: 0 0 10px;
+        }
 
-    main {
-        margin-top: 20px;
-        padding: 0 12px;
-    }
+        .welcome p {
+            color: #68746c;
+            line-height: 1.6;
+        }
 
-    .report-card,
-    .welcome {
-        padding: 18px;
-    }
-}
-.logout-section {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 30px;
-}
+        /* Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
 
-.logout-section button {
-    background: #173d2a;
-    color: white;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
 
-.logout-section button:hover {
-    background: #24583d;
-}
-.dashboard-logo {
-    text-align: center;
-    margin-bottom: 15px;
-}
+        .summary-card p {
+            color: #718078;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
 
-.dashboard-logo img {
-    width: 250px;
-    height: auto;
-}
-</style>
+        .summary-card h3 {
+            color: #173d2a;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        /* Report cards */
+        .section-heading {
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            color: #173d2a;
+            margin: 0;
+        }
+
+        .report-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .report-card h3 {
+            margin: 0;
+            color: #173d2a;
+        }
+
+        .update-button {
+            display: inline-block;
+            background: #24583d;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .update-button:hover {
+            background: #173d2a;
+        }
+
+        .details {
+            line-height: 1.7;
+        }
+
+        .details p {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #176b45;
+        }
+
+        .priority {
+            font-weight: bold;
+            color: #9a5b13;
+        }
+
+        .ai-details {
+            background: #f1f5f2;
+            padding: 18px;
+            border-left: 4px solid #24583d;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .ai-details h4 {
+            color: #173d2a;
+            margin: 0 0 12px;
+        }
+
+        .ai-details p {
+            margin: 8px 0;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            color: #68746c;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .sidebar-logo {
+                padding-bottom: 15px;
+            }
+
+            .sidebar-logo img {
+                width: 130px;
+            }
+
+            .sidebar h3 {
+                margin-top: 15px;
+            }
+
+            .main-content {
+                padding: 20px 14px;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .welcome,
+            .report-card {
+                padding: 18px;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 16px;
+            }
+
+            .summary-card h3 {
+                font-size: 23px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-        <div class="dashboard-logo">
-           <img src="{% static 'images/mtaacare-logo.png' %}?v=2" alt="MtaaCare Logo">
-    <h1>MtaaCare</h1>
-    <p>Response Team Dashboard</p>
-</header>
+<div class="dashboard">
 
-<main>
+    <aside class="sidebar">
 
-    <section class="welcome">
-        <h2>Welcome, {{ request.user.full_name }}</h2>
-        <p>Here are the community reports assigned to you.</p>
-    </section>
+        <div class="sidebar-logo">
+            <img src="{% static 'images/mtaacare-logo.png' %}?v=2"
+                 alt="MtaaCare Logo">
+        </div>
 
-    <h2>My Assigned Reports</h2>
+        <h3>Dashboard</h3>
 
-    {% for report in reports %}
-    <a href="{% url 'update-team-report' report.pk %}" class="update-button">
-    Update Report
+<a href="{% url 'team-dashboard' %}" class="nav-link">
+    All Assigned Reports
+    <span>{{ total_assigned_reports }}</span>
+</a>
 
+<h3>Report Status</h3>
+
+{% for status, label in status_filters %}
+    <a href="?status={{ status }}"
+       class="nav-link {% if selected_status == status %}active{% endif %}">
+        {{ label }}
+        {% for count_status, count in status_counts.items %}
+            {% if count_status == status %}
+                <span>{{ count }}</span>
+            {% endif %}
+        {% endfor %}
     </a>
+{% endfor %}
 
-        <div class="report-card">
+<h3>Priority Rank</h3>
 
-            <h3>{{ report.title }}</h3>
+{% for priority, label in priority_filters %}
+    <a href="?priority={{ priority }}"
+       class="nav-link {% if selected_priority == priority %}active{% endif %}">
+        {{ label }}
+        {% for count_priority, count in priority_counts.items %}
+            {% if count_priority == priority %}
+                <span>{{ count }}</span>
+            {% endif %}
+        {% endfor %}
+    </a>
+{% endfor %}
+    </aside>
 
-            <div class="details">
+    <main class="main-content" id="dashboard">
 
-                <p><strong>Category:</strong> {{ report.get_category_display }}</p>
+        <div class="topbar">
+            <h1>Response Team Dashboard</h1>
 
-                <p><strong>Description:</strong> {{ report.description }}</p>
+            <form method="POST" action="{% url 'user-logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </div>
 
-                <p><strong>Location:</strong>
-                    {{ report.county }}, {{ report.ward }}, {{ report.estate }}
-                </p>
+        <section class="welcome">
+            <h2>Welcome, {{ request.user.full_name }}</h2>
+            <p>Here are the community reports assigned to you.</p>
+        </section>
 
-                <p><strong>Status:</strong>
-                    <span class="status">{{ report.get_status_display }}</span>
-                </p>
+        <section class="summary-grid">
 
-                <p><strong>Priority:</strong>
-                    <span class="priority">{{ report.get_priority_display }}</span>
-                </p>
-
-                <p><strong>AI Category:</strong> {{ report.ai_category }}</p>
-
-                <p><strong>AI Urgency:</strong> {{ report.ai_urgency }}</p>
-
-                <p><strong>Created:</strong> {{ report.created_at }}</p>
-
-                <p><strong>Last Updated:</strong> {{ report.updated_at }}</p>
-
+            <div class="summary-card">
+                <p>Assigned Reports</p>
+                <h3>{{ reports|length }}</h3>
             </div>
 
-        </div>
+            <div class="summary-card">
+                <p>Team Workspace</p>
+                <h3>Active</h3>
+            </div>
 
-    {% empty %}
+        </section>
 
-        <div class="empty">
-            <h3>No reports assigned yet.</h3>
-            <p>New assigned community reports will appear here.</p>
-        </div>
+        <section id="assigned-reports">
 
-    {% endfor %}
+            <div class="section-heading">
+                <h2>My Assigned Reports</h2>
+            </div>
 
-</main>
-<div class="logout-section">
-    <form method="POST" action="{% url 'user-logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
+            {% for report in reports %}
+
+                <div class="report-card">
+
+                    <div class="report-header">
+                        <h3>{{ report.title }}</h3>
+
+                        <a href="{% url 'update-team-report' report.pk %}"
+                           class="update-button">
+                            Update Report
+                        </a>
+                    </div>
+
+                    <div class="details">
+
+                        <p><strong>Category:</strong> {{ report.get_category_display }}</p>
+
+                        <p><strong>Description:</strong> {{ report.description }}</p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ report.county }}, {{ report.ward }}, {{ report.estate }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            <span class="status">{{ report.get_status_display }}</span>
+                        </p>
+
+                        <p>
+                            <strong>Priority:</strong>
+                            <span class="priority">{{ report.get_priority_display }}</span>
+                        </p>
+
+                        <div class="ai-details">
+                            <h4>AI Assessment</h4>
+
+                            <p><strong>AI Category:</strong> {{ report.ai_category }}</p>
+
+                            <p><strong>AI Urgency:</strong> {{ report.ai_urgency }}</p>
+                        </div>
+
+                        <p><strong>Created:</strong> {{ report.created_at }}</p>
+
+                        <p><strong>Last Updated:</strong> {{ report.updated_at }}</p>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty">
+                    <h3>No reports assigned yet.</h3>
+                    <p>New assigned community reports will appear here.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
 </div>
+
 </body>
 </html>
+
