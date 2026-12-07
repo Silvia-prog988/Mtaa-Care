@@ -284,10 +284,32 @@ def get_wards(request):
 
     return JsonResponse(data, safe=False)
 
+def admin_login(request):
+
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None and user.role == 'ADMIN':
+            login(request, user)
+            return redirect('admin-dashboard')
+
+        return render(request, 'dashboard/admin_login.html', {
+            'error': 'Invalid username or password, or you are not an authorized administrator.'
+        })
+
+    return render(request, 'dashboard/admin_login.html')
+
 #administrator dashboard view
 
   
-@login_required(login_url='/admin/login/')
+@login_required(login_url='admin-login')
 def admin_dashboard(request):
 
     if request.user.role != 'ADMIN':
@@ -374,7 +396,7 @@ def admin_dashboard(request):
         context
     )
 #check if user is an administrator,find selected report,find selected team member by id,assign report to team member and update report status to assigned    
-@login_required(login_url='/admin/login/')
+@login_required(login_url='admin-login')
 def assign_report(request, pk):
 
     if request.user.role != 'ADMIN':

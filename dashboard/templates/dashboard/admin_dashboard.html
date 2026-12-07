@@ -1,40 +1,172 @@
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | MtaaCare</title>
+
+    <title>MtaaCare | Admin Dashboard</title>
+
     <link rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
+            margin: 0;
             font-family: Arial, sans-serif;
             background: #f4f6f8;
+            color: #26352c;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: #173d2a;
+            color: white;
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,.2);
+        }
+
+        .brand img {
+            width: 115px;
+            height: auto;
+            object-fit: contain;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .brand h2 {
+            font-size: 20px;
+            margin: 12px 0 5px;
+            color: white;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: #c8d8ce;
             margin: 0;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #a9c0b1;
+            margin: 28px 10px 12px;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #e4eee7;
+            padding: 13px 12px;
+            border-radius: 7px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2c6042;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .logout-button {
+            width: 100%;
+            background: #ffffff;
+            color: #173d2a;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #e4eee7;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
             padding: 30px;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
         }
 
-        h1, h2 {
+        .topbar h1 {
             color: #173d2a;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        .admin-info {
+            background: white;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 13px;
         }
 
         .welcome {
             background: white;
-            padding: 20px;
+            padding: 22px;
             border-radius: 10px;
             margin-bottom: 25px;
+            border-left: 5px solid #2d7549;
         }
+
+        .welcome h2 {
+            color: #173d2a;
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .welcome p {
+            color: #68756d;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* SUMMARY CARDS */
 
         .stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 16px;
             margin-bottom: 30px;
         }
 
@@ -42,371 +174,931 @@
             background: white;
             padding: 20px;
             border-radius: 10px;
+            border: 1px solid #e6ebe7;
+            border-top: 4px solid #2d7549;
         }
 
         .stat-card h3 {
-            color: #555;
-            font-size: 15px;
+            font-size: 13px;
+            font-weight: normal;
+            color: #68756d;
+            margin: 0 0 12px;
         }
 
         .number {
-            font-size: 28px;
+            font-size: 29px;
             font-weight: bold;
             color: #173d2a;
+            margin: 0;
         }
 
-        .reports {
+        .urgent-card {
+            border-top-color: #d94b43;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
             background: white;
-            padding: 20px;
+            padding: 22px;
             border-radius: 10px;
+            margin-bottom: 28px;
+            border: 1px solid #e6ebe7;
+        }
+
+        .section-heading {
+            color: #173d2a;
+            font-size: 20px;
+            margin: 0 0 18px;
+        }
+
+        /* FILTERS */
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #526057;
+            font-weight: bold;
+        }
+
+        .filter-group select,
+        .search-input {
+            padding: 10px;
+            border: 1px solid #d6ded8;
+            border-radius: 6px;
+            background: white;
+            min-width: 145px;
+            font-size: 13px;
+        }
+
+        .filter-button {
+            background: #173d2a;
+            color: white;
+            border: none;
+            padding: 11px 19px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filter-button:hover {
+            background: #28583d;
+        }
+
+        .clear-filter {
+            color: #416c50;
+            font-size: 13px;
+            text-decoration: none;
+            padding: 10px;
+        }
+
+        .table-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .table-tools p {
+            margin: 0;
+            color: #68756d;
+            font-size: 13px;
+        }
+
+        .search-input {
+            min-width: 240px;
+        }
+
+        /* REPORTS TABLE */
+
+        .table-wrapper {
+            width: 100%;
             overflow-x: auto;
         }
 
-        table {
+        .reports-table {
             width: 100%;
+            min-width: 1200px;
             border-collapse: collapse;
+            table-layout: auto;
         }
 
-        th, td {
-            padding: 12px;
+        .reports-table th,
+        .reports-table td {
+            border: 1px solid #e0e6e1;
+            padding: 13px 11px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+            vertical-align: middle;
         }
 
-        th {
+        .reports-table th {
+            background: #edf3ee;
             color: #173d2a;
+            font-weight: bold;
+            white-space: nowrap;
         }
-        .logout-section {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 25px;
-}
 
-.logout-section button {
-    background: #173d2a;
-    color: white;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
+        .reports-table tbody tr:nth-child(even) {
+            background: #f8faf8;
+        }
 
-.logout-section button:hover {
-    background: #24583d;
-}
+        .reports-table tbody tr:hover {
+            background: #eef5ef;
+        }
+
+        .report-name {
+            font-weight: bold;
+            color: #243d2d;
+            min-width: 150px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-submitted {
+            background: #e8edf8;
+            color: #405a91;
+        }
+
+        .status-reviewing {
+            background: #fff2d8;
+            color: #936400;
+        }
+
+        .status-assigned {
+            background: #e8e0f5;
+            color: #69469b;
+        }
+
+        .status-in_progress {
+            background: #dceef5;
+            color: #28637c;
+        }
+
+        .status-resolved {
+            background: #dff2e4;
+            color: #24733a;
+        }
+
+        .status-rejected {
+            background: #f9e2e2;
+            color: #a52f2f;
+        }
+
+        .priority-urgent {
+            background: #f9dddd;
+            color: #b32626;
+        }
+
+        .priority-high {
+            background: #ffe8d4;
+            color: #a94c0a;
+        }
+
+        .priority-medium {
+            background: #fff2d2;
+            color: #8c6a08;
+        }
+
+        .priority-low {
+            background: #e1f1e4;
+            color: #28733c;
+        }
+
+        .not-assigned {
+            color: #a16b18;
+            font-style: italic;
+        }
+
+        .assign-form {
+            min-width: 185px;
+        }
+
+        .assign-form select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d6ded8;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .assign-form button {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            background: #24583d;
+            color: white;
+            cursor: pointer;
+        }
+
+        .assign-form button:hover {
+            background: #173d2a;
+        }
+
+        .empty-table {
+            text-align: center !important;
+            padding: 25px !important;
+            color: #68756d;
+        }
+
+        /* MAP - LAST SECTION */
+
+        .map-description {
+            font-size: 13px;
+            color: #68756d;
+            margin: -8px 0 15px;
+        }
+
+        #report-map {
+            height: 450px;
+            width: 100%;
+            border-radius: 9px;
+            border: 1px solid #dce3dd;
+            z-index: 1;
+        }
+
+        .map-controls {
+            margin-bottom: 15px;
+        }
+
+        .map-controls label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #526057;
+        }
+
+        .map-controls select {
+            padding: 9px;
+            margin-left: 8px;
+            border: 1px solid #d6ded8;
+            border-radius: 6px;
+        }
+
+        .priority-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .legend-dot {
+            font-size: 18px;
+            margin-right: 4px;
+        }
+
+        .urgent-dot { color: red; }
+        .high-dot { color: orange; }
+        .medium-dot { color: goldenrod; }
+        .low-dot { color: green; }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand img {
+                width: 80px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu-title {
+                width: 100%;
+                margin: 15px 5px 5px;
+            }
+
+            .menu a {
+                padding: 10px;
+                margin: 0;
+                font-size: 12px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 15px;
+                padding-top: 10px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .number {
+                font-size: 24px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+
+            #report-map {
+                height: 330px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="dashboard">
 
-    <h1>MtaaCare Admin Dashboard</h1>
+    <!-- SIDEBAR MENU -->
 
-    <div class="welcome">
-        <h2>Welcome, {{ request.user.full_name }}!</h2>
-        <p>Monitor and manage community reports across Kenya.</p>
-    </div>
+    <aside class="sidebar">
 
-    <div class="stats">
+        <div class="brand">
+            <img src="{% static 'images/mtaacare-logo.png' %}"
+                 alt="MtaaCare Logo">
 
-        <div class="stat-card">
-            <h3>Total Reports</h3>
-            <p class="number">{{ total_reports }}</p>
+            <h2>MtaaCare</h2>
+            <p>Report • Resolve • Thrive</p>
         </div>
 
-        <div class="stat-card">
-            <h3>Submitted</h3>
-            <p class="number">{{ submitted_reports }}</p>
+        <nav class="menu">
+
+            <p class="menu-title">Main Menu</p>
+
+            <a href="#dashboard" class="active">
+                Dashboard
+            </a>
+
+            <a href="#reports">
+                Community Reports
+            </a>
+
+            <a href="#map-section">
+                Reports Map
+            </a>
+
+            <p class="menu-title">Administration</p>
+
+            <a href="{% url 'admin:index' %}">
+                Django Administration
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'user-logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+            </form>
         </div>
 
-        <div class="stat-card">
-            <h3>Under Review</h3>
-            <p class="number">{{ reviewing_reports }}</p>
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main-content" id="dashboard">
+
+        <div class="topbar">
+            <h1>Admin Dashboard</h1>
+
+            <div class="admin-info">
+                Administrator:
+                <strong>{{ request.user.full_name }}</strong>
+            </div>
         </div>
 
-        <div class="stat-card">
-            <h3>Assigned</h3>
-            <p class="number">{{ assigned_reports }}</p>
+
+        <!-- WELCOME -->
+
+        <div class="welcome">
+            <h2>Welcome, {{ request.user.full_name }}!</h2>
+            <p>
+                Monitor and manage community reports across Kenya.
+            </p>
         </div>
 
-        <div class="stat-card">
-            <h3>In Progress</h3>
-            <p class="number">{{ in_progress_reports }}</p>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>Total Reports</h3>
+                <p class="number">{{ total_reports }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Submitted</h3>
+                <p class="number">{{ submitted_reports }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Under Review</h3>
+                <p class="number">{{ reviewing_reports }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Assigned</h3>
+                <p class="number">{{ assigned_reports }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>In Progress</h3>
+                <p class="number">{{ in_progress_reports }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Resolved</h3>
+                <p class="number">{{ resolved_reports }}</p>
+            </div>
+
+            <div class="stat-card urgent-card">
+                <h3>Urgent Reports</h3>
+                <p class="number">{{ urgent_reports }}</p>
+            </div>
+
         </div>
 
-        <div class="stat-card">
-            <h3>Resolved</h3>
-            <p class="number">{{ resolved_reports }}</p>
-        </div>
 
-        <div class="stat-card">
-            <h3>Urgent Reports</h3>
-            <p class="number">{{ urgent_reports }}</p>
-        </div>
+        <!-- COMMUNITY REPORTS TABLE -->
 
-    </div>
-    <div class="map-section">
-    <h2>Community Reports Map</h2>
-    <p>
-    <strong>Mapped Reports:</strong> {{ map_reports|length }}
-    out of {{ total_reports }} total reports
-    </p>
-    <p>View reported community issues across Kenya.</p>
-    <label for="map-category">Filter map by category:</label>
+        <section class="section" id="reports">
 
-    <select id="map-category" style="padding: 8px; margin: 10px;">
-    <option value="ALL">All Categories</option>
-    <option value="ROAD">Road</option>
-    <option value="WATER">Water</option>
-    <option value="WASTE">Waste</option>
-    <option value="DRAINAGE">Drainage</option>
-    <option value="POWER">Power</option>
-    <option value="OTHER">Other</option>
-    </select>
-    <div id="report-map" style="height: 450px; width: 100%; border-radius: 10px;"></div>
-    </div>
-    <div style="margin-top: 15px;">
-    <strong>Priority Legend:</strong>
-    <span style="color: red;">● Urgent</span>
-    <span style="color: orange;">● High</span>
-    <span style="color: goldenrod;">● Medium</span>
-    <span style="color: green;">● Low</span>
-    </div>
+            <h2 class="section-heading">
+                Recent Community Reports
+            </h2>
 
-    <div class="reports">
+            <!-- EXISTING DJANGO FILTERS -->
 
-        <h2>Recent Community Reports</h2>
-        <form method="GET">
-    <label for="county">Filter by County:</label>
+            <form method="GET" class="filters">
 
-    <select name="county" id="county">
-        <option value="">All Counties</option>
+                <div class="filter-group">
+                    <label for="county">County</label>
 
-        {% for county in counties %}
-            <option value="{{ county.name }}"
-                {% if selected_county == county.name %}selected{% endif %}>
-                {{ county.name }}
-            </option>
-        {% endfor %}
+                    <select name="county" id="county">
+                        <option value="">All Counties</option>
 
-    </select>
+                        {% for county in counties %}
+                            <option value="{{ county.name }}"
+                                {% if selected_county == county.name %}selected{% endif %}>
+                                {{ county.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-    <label for="category">Filter by Category:</label>
+                <div class="filter-group">
+                    <label for="category">Category</label>
 
-    <select name="category" id="category">
-        <option value="">All Categories</option>
+                    <select name="category" id="category">
+                        <option value="">All Categories</option>
 
-        <option value="ROAD" {% if selected_category == 'ROAD' %}selected{% endif %}>
-            Road Damage
-        </option>
+                        <option value="ROAD" {% if selected_category == 'ROAD' %}selected{% endif %}>
+                            Road Damage
+                        </option>
 
-        <option value="WATER" {% if selected_category == 'WATER' %}selected{% endif %}>
-            Water Issues
-        </option>
+                        <option value="WATER" {% if selected_category == 'WATER' %}selected{% endif %}>
+                            Water Issues
+                        </option>
 
-        <option value="WASTE" {% if selected_category == 'WASTE' %}selected{% endif %}>
-            Waste Management
-        </option>
+                        <option value="WASTE" {% if selected_category == 'WASTE' %}selected{% endif %}>
+                            Waste Management
+                        </option>
 
-        <option value="DRAINAGE" {% if selected_category == 'DRAINAGE' %}selected{% endif %}>
-            Drainage
-        </option>
+                        <option value="DRAINAGE" {% if selected_category == 'DRAINAGE' %}selected{% endif %}>
+                            Drainage
+                        </option>
 
-        <option value="POWER" {% if selected_category == 'POWER' %}selected{% endif %}>
-            Power Outages
-        </option>
+                        <option value="POWER" {% if selected_category == 'POWER' %}selected{% endif %}>
+                            Power Outages
+                        </option>
 
-        <option value="OTHER" {% if selected_category == 'OTHER' %}selected{% endif %}>
-            Other Issues
-        </option>
-    </select>
+                        <option value="OTHER" {% if selected_category == 'OTHER' %}selected{% endif %}>
+                            Other Issues
+                        </option>
+                    </select>
+                </div>
 
-    <label for="priority">Filter by Priority:</label>
+                <div class="filter-group">
+                    <label for="priority">Priority</label>
 
-    <select name="priority" id="priority">
-        <option value="">All Priorities</option>
+                    <select name="priority" id="priority">
+                        <option value="">All Priorities</option>
 
-        <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>
-            Low
-        </option>
+                        <option value="LOW" {% if selected_priority == 'LOW' %}selected{% endif %}>
+                            Low
+                        </option>
 
-        <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>
-            Medium
-        </option>
+                        <option value="MEDIUM" {% if selected_priority == 'MEDIUM' %}selected{% endif %}>
+                            Medium
+                        </option>
 
-        <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>
-            High
-        </option>
+                        <option value="HIGH" {% if selected_priority == 'HIGH' %}selected{% endif %}>
+                            High
+                        </option>
 
-        <option value="URGENT" {% if selected_priority == 'URGENT' %}selected{% endif %}>
-            Urgent
-        </option>
-    </select>
+                        <option value="URGENT" {% if selected_priority == 'URGENT' %}selected{% endif %}>
+                            Urgent
+                        </option>
+                    </select>
+                </div>
 
-    <button type="submit">Filter</button>
-</form>
+                <button type="submit" class="filter-button">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'admin-dashboard' %}" class="clear-filter">
+                    Clear Filters
+                </a>
+
+            </form>
 
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Category</th>
-                    <th>County</th>
-                    <th>Status</th>
-                    <th>Priority</th>
-                    <th>Assigned To</th>
-                    <th>Assign Team</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
+            <!-- TABLE SEARCH -->
 
-            <tbody>
+            <div class="table-tools">
+                <p>Latest 10 community reports</p>
 
-                {% for report in recent_reports %}
+                <input
+                    type="search"
+                    id="report-search"
+                    class="search-input"
+                    placeholder="Search reports..."
+                    aria-label="Search reports">
+            </div>
 
-                <tr>
-                    <td>{{ report.title }}</td>
-                    <td>{{ report.get_category_display }}</td>
-                    <td>{{ report.county }}</td>
-                    <td>{{ report.get_status_display }}</td>
-                    <td>{{ report.get_priority_display }}</td>
-                    <td>
-                      
-<td>
-    {% if report.assigned_to %}
-        {{ report.assigned_to.full_name }}
-    {% else %}
-        Not assigned
-    {% endif %}
-</td>
 
-<td>
-    <form method="POST" action="{% url 'assign-report' report.pk %}">
-        {% csrf_token %}
+            <!-- REPORT TABLE -->
 
-        <select name="team_id" required>
-            <option value="">Choose Team Member</option>
+            <div class="table-wrapper">
 
-            {% for team in teams %}
-                <option value="{{ team.id }}"
-                    {% if report.assigned_to_id == team.id %}selected{% endif %}>
-                    {{ team.full_name }}
-                </option>
-            {% endfor %}
-        </select>
+                <table class="reports-table" id="reports-table">
 
-        <button type="submit">Assign</button>
-    </form>
-</td>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Report Title</th>
+                            <th>Category</th>
+                            <th>County</th>
+                            <th>Resident</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Assigned To</th>
+                            <th>Assign Team</th>
+                            <th>Date Reported</th>
+                        </tr>
+                    </thead>
 
-<td>{{ report.created_at|date:"d M Y" }}</td>
-  
-                </tr>
+                    <tbody>
 
-                {% empty %}
+                        {% for report in recent_reports %}
 
-                <tr>
-                    <td colspan="8">No community reports available.</td>
-                </tr>
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
 
-                {% endfor %}
+                            <td class="report-name">
+                                {{ report.title }}
+                            </td>
 
-            </tbody>
-        </table>
+                            <td>{{ report.get_category_display }}</td>
 
-    </div>
+                            <td>{{ report.county }}</td>
+
+                            <td>
+                                {% if report.resident %}
+                                    {{ report.resident.full_name }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="badge status-{{ report.status|lower }}">
+                                    {{ report.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge priority-{{ report.priority|lower }}">
+                                    {{ report.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if report.assigned_to %}
+                                    {{ report.assigned_to.full_name }}
+                                {% else %}
+                                    <span class="not-assigned">
+                                        Not assigned
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'assign-report' report.pk %}"
+                                      class="assign-form">
+
+                                    {% csrf_token %}
+
+                                    <select name="team_id" required>
+                                        <option value="">Choose Team Member</option>
+
+                                        {% for team in teams %}
+                                            <option value="{{ team.id }}"
+                                                {% if report.assigned_to_id == team.id %}selected{% endif %}>
+                                                {{ team.full_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit">
+                                        Assign
+                                    </button>
+
+                                </form>
+                            </td>
+
+                            <td>
+                                {{ report.created_at|date:"d M Y" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="10" class="empty-table">
+                                No community reports available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- MAP SECTION: ALWAYS LAST -->
+
+        <section class="section" id="map-section">
+
+            <h2 class="section-heading">
+                Community Reports Map
+            </h2>
+
+            <p class="map-description">
+                View the geographical locations of reported community issues across Kenya.
+            </p>
+
+            <p>
+                <strong>Mapped Reports:</strong>
+                {{ map_reports|length }}
+                out of {{ total_reports }} total reports
+            </p>
+
+            <div class="map-controls">
+
+                <label for="map-category">
+                    Filter map by category:
+                </label>
+
+                <select id="map-category">
+                    <option value="ALL">All Categories</option>
+                    <option value="ROAD">Road</option>
+                    <option value="WATER">Water</option>
+                    <option value="WASTE">Waste</option>
+                    <option value="DRAINAGE">Drainage</option>
+                    <option value="POWER">Power</option>
+                    <option value="OTHER">Other</option>
+                </select>
+
+            </div>
+
+            <div id="report-map"></div>
+
+            <div class="priority-legend">
+                <span><span class="legend-dot urgent-dot">●</span>Urgent</span>
+                <span><span class="legend-dot high-dot">●</span>High</span>
+                <span><span class="legend-dot medium-dot">●</span>Medium</span>
+                <span><span class="legend-dot low-dot">●</span>Low</span>
+            </div>
+
+        </section>
+
+    </main>
 
 </div>
-<div class="logout-section">
-    <form method="POST" action="{% url 'user-logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
-</div>
+
+
+<!-- MAP DATA -->
+
 {{ map_reports|json_script:"map-reports-data" }}
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-    // Initialize map centered on Kenya
-    const map = L.map('report-map').setView([-0.0236, 37.9062], 6);
 
-    // Load OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    // Search reports in the table
 
-    // Get report data from Django
+    const searchInput = document.getElementById('report-search');
+
+    searchInput.addEventListener('input', function () {
+
+        const searchValue = this.value.toLowerCase();
+
+        const rows = document.querySelectorAll(
+            '#reports-table tbody tr'
+        );
+
+        rows.forEach(row => {
+            const rowText = row.textContent.toLowerCase();
+
+            row.style.display = rowText.includes(searchValue)
+                ? ''
+                : 'none';
+        });
+
+    });
+
+
+    // Initialize the community reports map
+
+    const map = L.map('report-map').setView(
+        [-0.0236, 37.9062],
+        6
+    );
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+
+    // Read report data supplied by Django
+
     const reports = JSON.parse(
         document.getElementById('map-reports-data').textContent
     );
 
-    // Add a marker for every report with GPS coordinates
     const markers = [];
 
-function displayReports(category = 'ALL') {
 
-    markers.forEach(marker => map.removeLayer(marker));
-    markers.length = 0;
+    // Display report markers
 
-    reports.forEach(report => {
+    function displayReports(category = 'ALL') {
 
-        if (category !== 'ALL' && report.category !== category) {
-            return;
+        markers.forEach(marker => map.removeLayer(marker));
+        markers.length = 0;
+
+        reports.forEach(report => {
+
+            if (
+                category !== 'ALL' &&
+                report.category !== category
+            ) {
+                return;
+            }
+
+            const latitude = Number(report.latitude);
+            const longitude = Number(report.longitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude)
+            ) {
+                return;
+            }
+
+            let markerColor = 'green';
+
+            if (report.priority === 'URGENT') {
+                markerColor = 'red';
+            } else if (report.priority === 'HIGH') {
+                markerColor = 'orange';
+            } else if (report.priority === 'MEDIUM') {
+                markerColor = 'gold';
+            }
+
+            const marker = L.circleMarker(
+                [latitude, longitude],
+                {
+                    radius: 8,
+                    color: markerColor,
+                    fillColor: markerColor,
+                    fillOpacity: 0.8
+                }
+            ).addTo(map);
+
+            const popup = document.createElement('div');
+
+            const title = document.createElement('strong');
+            title.textContent = report.title;
+
+            const details = document.createElement('p');
+
+            details.textContent =
+                'Category: ' + report.category +
+                ' | Status: ' + report.status +
+                ' | Priority: ' + report.priority;
+
+            popup.appendChild(title);
+            popup.appendChild(details);
+
+            marker.bindPopup(popup);
+
+            markers.push(marker);
+
+        });
+
+    }
+
+
+    displayReports();
+
+
+    document.getElementById('map-category').addEventListener(
+        'change',
+        function () {
+            displayReports(this.value);
         }
-
-        const latitude = Number(report.latitude);
-        const longitude = Number(report.longitude);
-
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-            return;
-        }
-
-        let markerColor = 'green';
-
-        if (report.priority === 'URGENT') {
-            markerColor = 'red';
-        } else if (report.priority === 'HIGH') {
-            markerColor = 'orange';
-        } else if (report.priority === 'MEDIUM') {
-            markerColor = 'gold';
-        }
-
-        const marker = L.circleMarker([latitude, longitude], {
-            radius: 9,
-            color: markerColor,
-            fillColor: markerColor,
-            fillOpacity: 0.8
-        }).addTo(map);
-
-        const popup = document.createElement('div');
-
-        const title = document.createElement('strong');
-        title.textContent = report.title;
-
-        const details = document.createElement('p');
-        details.textContent =
-            'Category: ' + report.category +
-            ' | Status: ' + report.status +
-            ' | Priority: ' + report.priority;
-
-        popup.appendChild(title);
-        popup.appendChild(details);
-
-        marker.bindPopup(popup);
-
-        markers.push(marker);
-    });
-}
-
-displayReports();
-
-document.getElementById('map-category').addEventListener('change', function() {
-    displayReports(this.value);
-});
+    );
 
 </script>
+
 </body>
 </html>
+
