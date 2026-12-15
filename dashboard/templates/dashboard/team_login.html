@@ -88,6 +88,9 @@
 
     <h2>MtaaCare</h2>
     <p>Response Team Portal</p>
+    {% if error %}
+        <p style="color: red; font-size: 14px;">{{ error }}</p>
+    {% endif %}
     <form method="POST">
         {% csrf_token %}
 

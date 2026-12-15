@@ -1,11 +1,13 @@
+
 import uuid
 
 from django.conf import settings
 from django.db import models
 
-# Create your models here.
+
 class Report(models.Model):
-    #Community issue categories
+
+    # Community issue categories
     CATEGORY_CHOICES = [
         ('ROAD', 'Road Damage'),
         ('WATER', 'Water Supply Issue'),
@@ -13,8 +15,9 @@ class Report(models.Model):
         ('DRAINAGE', 'Blocked Drainage '),
         ('POWER', 'Power Outage'),
         ('OTHER', 'Other'),
-]
-# Report progress
+    ]
+
+    # Report progress
     STATUS_CHOICES = [
         ('SUBMITTED', 'Submitted'),
         ('REVIEWING', 'Under Review'),
@@ -23,42 +26,53 @@ class Report(models.Model):
         ('RESOLVED', 'Resolved'),
         ('REJECTED', 'Rejected'),
     ]
-     # Issue urgency
+
+    # Issue urgency
     PRIORITY_CHOICES = [
         ('LOW', 'Low'),
         ('MEDIUM', 'Medium'),
         ('HIGH', 'High'),
         ('URGENT', 'Urgent'),
     ]
-     # Unique report reference
+
+    # Unique report reference
     report_id = models.UUIDField(
         default=uuid.uuid4,
         editable=False,
-        unique=True 
+        unique=True
     )
-     # Resident who submitted the report
+
+    # Resident who submitted the report
     resident = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         related_name='reports'
     )
-    # Response team member assigned to handle the report
+
+    # Response team assigned to handle the report
     assigned_to = models.ForeignKey(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.SET_NULL,
-    null=True,
-    blank=True,
-    related_name='assigned_reports',
-    limit_choices_to={'role': 'TEAM'}
-)
-     # Issue details
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_reports',
+        limit_choices_to={'role': 'TEAM'}
+    )
+
+    # Issue details
     category = models.CharField(
         max_length=20,
         choices=CATEGORY_CHOICES
     )
+
     title = models.CharField(max_length=200)
-    other_issue = models.CharField(max_length=150, blank=True)
+
+    other_issue = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
     description = models.TextField()
 
     # Optional photographic evidence
@@ -67,13 +81,24 @@ class Report(models.Model):
         blank=True,
         null=True
     )
-     # Location of the reported incident
+
+    # Location of the reported incident
     county = models.CharField(max_length=100)
-    sub_county = models.CharField(max_length=100, blank=True)
+
+    sub_county = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
     ward = models.CharField(max_length=100)
-    estate = models.CharField(max_length=150, blank=True)
+
+    estate = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
     county_location = models.ForeignKey(
-        "County",
+        'County',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -81,7 +106,7 @@ class Report(models.Model):
     )
 
     constituency_location = models.ForeignKey(
-       "Constituency",
+        'Constituency',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -89,13 +114,12 @@ class Report(models.Model):
     )
 
     ward_location = models.ForeignKey(
-        "Ward",
+        'Ward',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name='reports'
     )
-
 
     # Optional GPS coordinates
     latitude = models.DecimalField(
@@ -104,11 +128,12 @@ class Report(models.Model):
         null=True,
         blank=True
     )
+
     longitude = models.DecimalField(
-    max_digits=13,
-    decimal_places=8,
-    null=True,
-    blank=True
+        max_digits=13,
+        decimal_places=8,
+        null=True,
+        blank=True
     )
 
     # Report management
@@ -117,6 +142,7 @@ class Report(models.Model):
         choices=STATUS_CHOICES,
         default='SUBMITTED'
     )
+
     priority = models.CharField(
         max_length=10,
         choices=PRIORITY_CHOICES,
@@ -124,15 +150,21 @@ class Report(models.Model):
     )
 
     # AI-generated recommendations
-    ai_category = models.CharField(max_length=100, blank=True)
-    ai_urgency = models.CharField(max_length=100, blank=True)
+    ai_category = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    ai_urgency = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
     ai_analysis = models.TextField(blank=True)
 
     # Dates
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-
 
     def save(self, *args, **kwargs):
 
@@ -140,18 +172,18 @@ class Report(models.Model):
 
         is_new = self._state.adding
 
-        # AI classification only for new reports
+        # Run AI classification only when creating a new report
         if is_new:
             result = classify_report(self.description)
 
-            self.ai_category = result["category"]
-            self.ai_urgency = result["urgency"]
+            self.ai_category = result['category']
+            self.ai_urgency = result['urgency']
             self.ai_analysis = (
-                result["explanation"] + " " +
-                result["urgency_explanation"]
+                result['explanation'] + ' ' +
+                result['urgency_explanation']
             )
 
-        # Get previous status
+        # Get the previous status before saving
         old_status = None
 
         if not is_new:
@@ -159,19 +191,22 @@ class Report(models.Model):
                 pk=self.pk
             ).values_list('status', flat=True).first()
 
-        # Save report
+        # Save the report
         super().save(*args, **kwargs)
 
-        # Create progress update when status changes
+        # Record an update when the status changes
         if old_status is not None and old_status != self.status:
             ReportUpdate.objects.create(
                 report=self,
                 previous_status=old_status,
                 new_status=self.status,
-                comment=f"Status changed from {old_status} to {self.status}"
+                comment=(
+                    f'Status changed from {old_status} to {self.status}'
+                )
             )
-        def __str__(self):
-            return self.title
+
+    def __str__(self):
+        return self.title
 
 
 class ReportUpdate(models.Model):
@@ -189,7 +224,10 @@ class ReportUpdate(models.Model):
         blank=True
     )
 
-    previous_status = models.CharField(max_length=20, blank=True)
+    previous_status = models.CharField(
+        max_length=20,
+        blank=True
+    )
 
     new_status = models.CharField(
         max_length=20,
@@ -197,36 +235,45 @@ class ReportUpdate(models.Model):
     )
 
     comment = models.TextField(blank=True)
+
     is_read = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.report.title}: {self.new_status}"
+        return f'{self.report.title}: {self.new_status}'
+
 
 class County(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+
+    name = models.CharField(
+        max_length=100,
+        unique=True
+    )
 
     def __str__(self):
         return self.name
 
 
 class Constituency(models.Model):
+
     county = models.ForeignKey(
         County,
         on_delete=models.CASCADE,
         related_name='constituencies'
     )
+
     name = models.CharField(max_length=100)
 
     class Meta:
         unique_together = ('county', 'name')
 
     def __str__(self):
-        return f"{self.name} - {self.county.name}"
+        return f'{self.name} - {self.county.name}'
 
 
 class Ward(models.Model):
+
     constituency = models.ForeignKey(
         Constituency,
         on_delete=models.CASCADE,
@@ -234,10 +281,16 @@ class Ward(models.Model):
         null=True,
         blank=True
     )
+
     name = models.CharField(max_length=100)
 
     class Meta:
         unique_together = ('constituency', 'name')
 
     def __str__(self):
-        return f"{self.name} - {self.constituency.name if self.constituency else 'No constituency'}"
+        constituency_name = (
+            self.constituency.name
+            if self.constituency
+            else 'No constituency'
+        )
+        return f'{self.name} - {constituency_name}'

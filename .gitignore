@@ -29,4 +29,13 @@ MtaaCare School Demonstration.html
 MtaaCare School Demonstration_files/
 # Collected static files
 staticfiles/
+# React frontend
+frontend/node_modules/
+frontend/dist/
+
+# Saved webpage assets
+MtaaCare  Demonstration_files/
+
+# Backup templates
+dashboard/templates/dashboard/team_dashboard_backup.html
 

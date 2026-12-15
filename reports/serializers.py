@@ -1,15 +1,40 @@
 
 from rest_framework import serializers
-from .models import Report
+from .models import Report, ReportUpdate
 from users.models import User
 
 
+class ReportUpdateSerializer(serializers.ModelSerializer):
+
+    updated_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ReportUpdate
+        fields = [
+            'id',
+            'previous_status',
+            'new_status',
+            'comment',
+            'is_read',
+            'created_at',
+            'updated_by_name',
+        ]
+
+    def get_updated_by_name(self, obj):
+        if obj.updated_by:
+            return obj.updated_by.full_name
+        return 'MtaaCare Team'
+
+
 class ReportSerializer(serializers.ModelSerializer):
+
+    updates = ReportUpdateSerializer(many=True, read_only=True)
 
     class Meta:
         model = Report
 
         fields = [
+            'id',
             'report_id',
             'resident',
             'category',
@@ -30,18 +55,20 @@ class ReportSerializer(serializers.ModelSerializer):
             'ai_analysis',
             'created_at',
             'updated_at',
+            'updates',
         ]
 
         read_only_fields = [
+            'id',
             'report_id',
             'resident',
             'status',
             'priority',
             'ai_category',
             'ai_urgency',
-            'ai_analysis',
             'created_at',
             'updated_at',
+            'updates',
         ]
 
 
@@ -79,7 +106,8 @@ class ReportStatusUpdateSerializer(serializers.ModelSerializer):
                 update.save(update_fields=['updated_by', 'comment'])
 
         return instance
-#to assign a report to a response team member
+
+
 class ReportAssignmentSerializer(serializers.ModelSerializer):
 
     assigned_to = serializers.PrimaryKeyRelatedField(
@@ -88,5 +116,4 @@ class ReportAssignmentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Report
-        fields = ['assigned_to']   
-
+        fields = ['assigned_to']

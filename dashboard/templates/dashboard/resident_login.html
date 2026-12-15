@@ -8,9 +8,7 @@
     <title>Resident Login | MtaaCare</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -20,11 +18,10 @@
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 25px;
             position: relative;
         }
 
-        /* MtaaCare background watermark */
         body::before {
             content: "";
             position: fixed;
@@ -33,38 +30,81 @@
             background-repeat: no-repeat;
             background-position: center;
             background-size: min(55vw, 420px);
-            opacity: 0.06;
+            opacity: 0.04;
             pointer-events: none;
-            z-index: 0;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: 1fr 390px;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .about {
+            padding: 20px;
+        }
+
+        .about-logo {
+            width: 200px;
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #173d2a;
+            font-size: 32px;
+            line-height: 1.3;
+            margin: 0 0 15px;
+        }
+
+        .intro {
+            color: #536258;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        h3 {
+            color: #173d2a;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        .steps {
+            color: #526057;
+            font-size: 14px;
+            line-height: 1.9;
+            padding-left: 20px;
+        }
+
+        .purpose {
+            background: #e9efe7;
+            border-left: 4px solid #173d2a;
+            padding: 13px 16px;
+            border-radius: 5px;
+            color: #34503d;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-top: 20px;
         }
 
         .login-box {
-            position: relative;
-            z-index: 1;
             background: white;
             padding: 35px;
             width: 100%;
-            max-width: 390px;
             border: 1px solid #e5e8df;
             border-radius: 12px;
             box-shadow: 0 8px 25px rgba(23, 61, 42, 0.09);
         }
 
-        .logo-container {
+        .login-title {
             text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .logo {
-            width: 190px;
-            max-width: 100%;
-            height: auto;
-        }
-
-        h1 {
             color: #173d2a;
-            text-align: center;
-            font-size: 25px;
+            font-size: 24px;
             margin-bottom: 8px;
         }
 
@@ -104,7 +144,7 @@
             margin-top: 10px;
         }
 
-        .password-toggle input[type="checkbox"] {
+        .password-toggle input {
             width: 15px;
             height: 15px;
             margin: 0;
@@ -124,11 +164,6 @@
             text-decoration: none;
         }
 
-        .forgot-password:hover,
-        .register-link:hover {
-            text-decoration: underline;
-        }
-
         button {
             width: 100%;
             padding: 12px;
@@ -141,9 +176,7 @@
             font-weight: 600;
         }
 
-        button:hover {
-            background: #28583b;
-        }
+        button:hover { background: #28583b; }
 
         .error {
             color: #c62828;
@@ -165,86 +198,127 @@
         }
 
         footer {
-            position: absolute;
-            z-index: 1;
-            bottom: 12px;
+            position: fixed;
+            bottom: 10px;
             text-align: center;
             color: #667268;
             font-size: 12px;
+            width: 100%;
         }
 
-        @media (max-width: 480px) {
-            .login-box {
-                padding: 28px 22px;
+        @media (max-width: 750px) {
+            .page {
+                grid-template-columns: 1fr;
+                max-width: 430px;
+                gap: 15px;
             }
+
+            .about { padding: 10px; }
+            .about-logo { width: 160px; }
+            h1 { font-size: 26px; }
+            .login-box { padding: 28px 22px; }
+            footer { position: relative; margin-top: 20px; }
         }
     </style>
 </head>
 
 <body>
 
-<div class="login-box">
+<div class="page">
 
-    <div class="logo-container">
-        <img src="{% static 'images/mtaacare-logo.png' %}?v=2" 
+    <section class="about">
+
+        <img src="{% static 'images/mtaacare-logo.png' %}?v=2"
              alt="MtaaCare Logo"
-             class="logo">
-    </div>
+             class="about-logo">
 
-    <h1>Hi, welcome to MtaaCare</h1>
+        <h1>Welcome to MtaaCare</h1>
 
-    <p class="welcome-text">
-        Please fill in your details to log in
-    </p>
+        <p class="intro">
+            MtaaCare is a community-based reporting platform that
+            connects residents, administrators and response teams.
+            It provides a simple way to report problems affecting
+            communities, including damaged roads, water shortages,
+            poor waste management, drainage issues and electricity
+            problems.
+        </p>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+        <h3>How MtaaCare Works</h3>
 
-    <form method="POST">
-        {% csrf_token %}
+        <ol class="steps">
+            <li>Residents submit reports about problems in their communities.</li>
+            <li>An AI-assisted feature suggests the issue category and urgency.</li>
+            <li>Administrators review reports and assign response teams.</li>
+            <li>Teams update progress as they handle reported issues.</li>
+            <li>Residents track their reports and receive progress updates.</li>
+        </ol>
 
-        <label class="field-label" for="identifier">
-            Email address or phone number
-        </label>
-
-        <input type="text"
-               name="identifier"
-               id="identifier"
-               placeholder="Enter your email or phone number"
-               required>
-
-        <label class="field-label" for="login_password">
-            Password
-        </label>
-
-        <input type="password"
-               name="password"
-               id="login_password"
-               placeholder="Enter your password"
-               required>
-
-        <div class="password-toggle">
-            <input type="checkbox"
-                   id="show_login_password"
-                   onchange="toggleLoginPassword()">
-            <label for="show_login_password">Show password</label>
+        <div class="purpose">
+            <strong>Our Purpose</strong><br>
+            To make community reporting easier, improve accountability
+            and help communities track issues through to resolution.
         </div>
 
-        <a href="{% url 'password_reset' %}"
-           class="forgot-password">
-            Forgot Password?
-        </a>
+    </section>
 
-        <button type="submit">Login</button>
-    </form>
+    <section class="login-box">
+
+        <h2 class="login-title">Resident Login</h2>
+
+        <p class="welcome-text">
+            Log in to report an issue or track your submitted reports.
+        </p>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="field-label" for="identifier">
+                Email address or phone number
+            </label>
+
+            <input type="text"
+                   name="identifier"
+                   id="identifier"
+                   placeholder="Enter your email or phone number"
+                   required>
+
+            <label class="field-label" for="login_password">
+                Password
+            </label>
+
+            <input type="password"
+                   name="password"
+                   id="login_password"
+                   placeholder="Enter your password"
+                   required>
+
+            <div class="password-toggle">
+                <input type="checkbox"
+                       id="show_login_password"
+                       onchange="toggleLoginPassword()">
+                <label for="show_login_password">Show password</label>
+            </div>
+
+            <a href="{% url 'password_reset' %}"
+               class="forgot-password">
+                Forgot Password?
+            </a>
+
+            <button type="submit">Login</button>
+        </form>
 
         <p class="register-text">
-        Don't have an account?
-        <a href="{% url 'resident-register' %}" class="register-link">
-            Sign Up
-        </a>
-    </p>
+            Don't have an account?
+            <a href="{% url 'resident-register' %}" class="register-link">
+                Sign Up
+            </a>
+        </p>
+
+    </section>
 
 </div>
 
